@@ -8,6 +8,8 @@ import { buttonClasses } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { TagList } from '@/components/ui/Tag';
 import { getProject, hasCaseStudy, projects } from '@/content/projects';
+import { site } from '@/content/site';
+import { projectJsonLd, serializeJsonLd } from '@/lib/structured-data';
 
 type Params = Promise<{ slug: string }>;
 
@@ -21,12 +23,21 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const project = getProject((await params).slug);
   if (!project) return {};
   const path = `/projects/${project.slug}`;
+  const title = `${project.name} — ${project.tagline}`;
   return {
-    title: project.name,
+    title,
     description: project.description,
+    keywords: [project.name, ...project.stack, site.name, `${site.name} project`],
     alternates: { canonical: path },
-    openGraph: { title: project.name, description: project.description, url: path, type: 'article' },
-    twitter: { title: project.name, description: project.description },
+    openGraph: {
+      title,
+      description: project.description,
+      url: path,
+      type: 'article',
+      authors: [site.name],
+      tags: project.stack,
+    },
+    twitter: { card: 'summary_large_image', title, description: project.description },
   };
 }
 
@@ -39,6 +50,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
 
   return (
     <article className="pb-24">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(projectJsonLd(project)) }} />
       <Container className="pt-10 sm:pt-14">
         <Link
           href="/#projects"

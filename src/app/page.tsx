@@ -6,12 +6,12 @@ import { Hero } from '@/components/sections/Hero';
 import { Projects } from '@/components/sections/Projects';
 import { Skills } from '@/components/sections/Skills';
 import { getResumeLinks } from '@/lib/resume';
-import { personJsonLd, serializeJsonLd } from '@/lib/structured-data';
+import { homeJsonLd, serializeJsonLd } from '@/lib/structured-data';
 
 export default function HomePage() {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(personJsonLd()) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(homeJsonLd()) }} />
       <Hero resume={getResumeLinks()} />
       <About />
       <Experience />

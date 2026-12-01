@@ -9,7 +9,7 @@ export const education: EducationEntry[] = [
     score: 'CGPA 8.45 / 10',
   },
   {
-    degree: 'Bachelor of Computer Science',
+    degree: 'Bachelor of Computer Science (BCS)',
     institution: 'S.B.E.S. College of Science',
     location: 'Chhatrapati Sambhajinagar',
     period: '2021 – 2024',

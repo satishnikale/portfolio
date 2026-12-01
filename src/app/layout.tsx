@@ -35,9 +35,14 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: defaultTitle, template: `%s · ${site.name}` },
   description: site.description,
+  applicationName: site.name,
   keywords: [...site.keywords],
   authors: [{ name: site.name, url: site.url }],
   creator: site.name,
+  publisher: site.name,
+  category: 'technology',
+  referrer: 'origin-when-cross-origin',
+  formatDetection: { email: false, address: false, telephone: false },
   alternates: { canonical: '/' },
   openGraph: {
     type: 'website',
@@ -52,11 +57,29 @@ export const metadata: Metadata = {
     title: defaultTitle,
     description: site.description,
   },
-  robots: { index: true, follow: true },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+    },
+  },
+  // Set these in the deployment env after verifying the domain in Google Search Console / Bing Webmaster Tools.
+  verification: {
+    ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION && { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }),
+    ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION && {
+      other: { 'msvalidate.01': process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION },
+    }),
+  },
 };
 
 export const viewport: Viewport = {
   themeColor: '#0d0d0c',
+  colorScheme: 'dark light',
 };
 
 // Runs before first paint. The page is dark by default (the class is rendered on <html>);

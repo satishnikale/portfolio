@@ -1,6 +1,13 @@
 import type { SocialLink } from './types';
 
-const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000').replace(/\/$/, '');
+/**
+ * Canonical origin. Prefers NEXT_PUBLIC_SITE_URL; on Vercel it falls back to the production
+ * domain so canonical links, the sitemap and Open Graph never point at localhost.
+ */
+const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL || (vercelUrl ? `https://${vercelUrl}` : 'http://localhost:3000')
+).replace(/\/$/, '');
 
 export const site = {
   url: siteUrl,
@@ -13,7 +20,7 @@ export const site = {
   shortLocation: 'Pune, India',
   email: 'satishnikale7@gmail.com',
   description:
-    'Satish Nikale is a Full-Stack Software Engineer and Founding Engineer at EzyEV Technologies in Pune, building production applications, backend systems and APIs with React, Next.js, Node.js and PostgreSQL.',
+    'Satish Nikale is a full-stack software engineer and Founding Engineer at EzyEV Technologies, Pune, building scalable web apps and APIs with React, Next.js, Node.js and PostgreSQL.',
   /**
    * Google Drive share link to your resume PDF, e.g.
    * https://drive.google.com/file/d/<FILE_ID>/view?usp=sharing
@@ -26,12 +33,30 @@ export const site = {
   },
   keywords: [
     'Satish Nikale',
+    'Satish Nikale portfolio',
+    'Satish Nikale software engineer',
     'Full-Stack Developer Pune',
     'Software Engineer Pune',
+    'Backend Developer Pune',
     'Founding Engineer',
+    'Founding Engineer EzyEV',
     'React Developer',
     'Next.js Developer',
     'Node.js Developer',
+    'TypeScript Developer',
+    'Express.js Developer',
+    'PostgreSQL',
+    'MongoDB',
+    'Redis',
+    'Apache Kafka',
+    'BullMQ',
+    'Supabase',
+    'Razorpay integration',
+    'AWS EC2 S3',
+    'REST API development',
+    'WebSockets',
+    'MCA Sinhgad Institute of Management',
+    'Hire full-stack developer India',
   ],
 } as const;
 
@@ -55,6 +80,12 @@ export const socials: SocialLink[] = [
     href: `mailto:${site.email}`,
   },
 ];
+
+/** Coding profiles: not shown as buttons, but linked from structured data (schema.org `sameAs`). */
+export const profiles = [
+  { label: 'LeetCode', href: 'https://leetcode.com/u/satishnikale/' },
+  { label: 'GeeksforGeeks', href: 'https://www.geeksforgeeks.org/profile/satishnikale' },
+] as const;
 
 export const navigation = [
   { id: 'home', label: 'Home' },
