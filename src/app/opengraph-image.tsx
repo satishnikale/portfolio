@@ -15,43 +15,50 @@ export default function OpenGraphImage() {
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          padding: '72px 80px',
-          background: '#f7f7f4',
-          backgroundImage: 'radial-gradient(rgba(20,20,19,0.10) 1.5px, transparent 1.5px)',
-          backgroundSize: '28px 28px',
-          color: '#141413',
+          background: '#09090b',
+          color: '#f4f4f0',
+          padding: '64px 76px',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: 56,
-              height: 56,
-              borderRadius: 12,
-              background: '#141413',
-              color: '#f7f7f4',
-              fontSize: 22,
-              fontWeight: 700,
-            }}
-          >
-            {site.shortName}
-          </div>
-          <div style={{ fontSize: 30, fontWeight: 600 }}>{site.name}</div>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            fontSize: 22,
+            color: '#9b9ba4',
+            borderBottom: '1px solid rgba(244,244,240,0.12)',
+            paddingBottom: 24,
+          }}
+        >
+          <div style={{ display: 'flex', color: '#f4f4f0', fontWeight: 600 }}>{site.name}</div>
+          <div style={{ display: 'flex' }}>{site.shortLocation}</div>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <div style={{ fontSize: 22, letterSpacing: 4, textTransform: 'uppercase', color: '#c2410c' }}>{site.title}</div>
-          <div style={{ marginTop: 20, fontSize: 72, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2, maxWidth: 980 }}>
-            Building software that solves real-world problems.
+          <div style={{ display: 'flex', fontSize: 88, fontWeight: 600, lineHeight: 0.96, letterSpacing: -3 }}>
+            {site.name}
+          </div>
+          <div style={{ display: 'flex', marginTop: 22, fontSize: 32, color: '#e8a838', fontWeight: 500 }}>
+            {`${site.title} · ${site.role} at ${site.company}`}
+          </div>
+          <div style={{ display: 'flex', marginTop: 18, fontSize: 24, color: '#9b9ba4', maxWidth: 920, lineHeight: 1.45 }}>
+            Production web applications, centralized Node.js APIs, Kafka &amp; Redis pipelines, and AWS infrastructure.
           </div>
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 24, color: '#57564f' }}>
-          <div>{`${site.role} · ${site.company}`}</div>
-          <div>{site.shortLocation}</div>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            borderTop: '1px solid rgba(244,244,240,0.12)',
+            paddingTop: 24,
+            fontSize: 20,
+            color: '#9b9ba4',
+          }}
+        >
+          <div style={{ display: 'flex' }}>200+ queries centralized · ~60% faster battery-swap Edge Functions · &lt;200ms WebSocket sync</div>
         </div>
       </div>
     ),

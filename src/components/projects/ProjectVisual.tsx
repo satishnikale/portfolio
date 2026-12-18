@@ -1,174 +1,393 @@
-import type { ComponentType } from 'react';
+'use client';
+
+import { RotateCcw } from 'lucide-react';
+import { type PointerEvent, useRef, useState } from 'react';
 import type { Project } from '@/content/types';
 import { cn } from '@/lib/utils';
 
-/*
- * Each project gets a small, code-drawn illustration of what it actually does
- * instead of a stock photo. Everything is SVG coloured through design tokens,
- * so the art follows the active theme automatically.
- */
-
-const mono = { fontFamily: 'var(--font-geist-mono), ui-monospace, monospace' };
-
-function Whiteboard() {
-  return (
-    <svg viewBox="0 0 400 240" className="size-full" role="presentation">
-      {/* hand-drawn rectangle */}
-      <path
-        d="M62 58 C110 54 160 57 196 60 C198 92 197 120 195 148 C150 151 104 150 60 147 C59 118 60 86 62 58 Z"
-        fill="var(--accent-soft)"
-        stroke="var(--ink)"
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-      {/* hand-drawn ellipse */}
-      <path
-        d="M262 76 C300 70 338 88 336 116 C334 144 290 154 258 144 C230 135 226 84 262 76 Z"
-        fill="none"
-        stroke="var(--ink)"
-        strokeWidth="2"
-      />
-      {/* connecting arrow */}
-      <path d="M198 104 C214 98 228 96 238 98" fill="none" stroke="var(--ink-muted)" strokeWidth="2" strokeLinecap="round" />
-      <path d="M230 91 L240 98 L229 104" fill="none" stroke="var(--ink-muted)" strokeWidth="2" strokeLinecap="round" />
-      {/* freehand stroke being drawn by a second user */}
-      <path
-        d="M92 196 C120 176 140 206 168 188 C192 172 206 200 232 186"
-        fill="none"
-        stroke="var(--accent)"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        pathLength={100}
-        className="[stroke-dasharray:100] motion-safe:transition-[stroke-dashoffset] motion-safe:duration-700 motion-safe:[stroke-dashoffset:38] motion-safe:group-hover:[stroke-dashoffset:0]"
-      />
-      {/* live cursors */}
-      <g transform="translate(232 180)">
-        <path d="M0 0 L0 15 L4 11 L7 18 L10 17 L7 10 L12 10 Z" fill="var(--accent)" />
-        <rect x="12" y="16" width="44" height="16" rx="4" fill="var(--accent)" />
-        <text x="34" y="27.5" textAnchor="middle" fontSize="9" fill="var(--canvas)" style={mono}>
-          user b
-        </text>
-      </g>
-      <g transform="translate(318 132)">
-        <path d="M0 0 L0 15 L4 11 L7 18 L10 17 L7 10 L12 10 Z" fill="var(--ink)" />
-        <rect x="12" y="16" width="44" height="16" rx="4" fill="var(--ink)" />
-        <text x="34" y="27.5" textAnchor="middle" fontSize="9" fill="var(--canvas)" style={mono}>
-          user a
-        </text>
-      </g>
-    </svg>
-  );
-}
-
-function Pipeline() {
-  const stages = [
-    { x: 24, label: 'IoT APIs' },
-    { x: 116, label: 'Kafka' },
-    { x: 208, label: 'BullMQ' },
-    { x: 300, label: 'Reports' },
-  ];
-  return (
-    <svg viewBox="0 0 400 240" className="size-full" role="presentation">
-      <text x="24" y="58" fontSize="10" fill="var(--ink-subtle)" style={mono}>
-        cron · 0 0 * * *
-      </text>
-      {stages.slice(0, -1).map((stage) => (
-        <g key={stage.label}>
-          <line x1={stage.x + 76} y1="120" x2={stage.x + 92} y2="120" stroke="var(--ink-muted)" strokeWidth="1.5" />
-          <path d={`M${stage.x + 87} 115 L${stage.x + 92} 120 L${stage.x + 87} 125`} fill="none" stroke="var(--ink-muted)" strokeWidth="1.5" />
-        </g>
-      ))}
-      {stages.map((stage, i) => (
-        <g key={stage.label}>
-          <rect
-            x={stage.x}
-            y="96"
-            width="76"
-            height="48"
-            rx="8"
-            fill={i === 2 ? 'var(--accent-soft)' : 'var(--surface)'}
-            stroke={i === 2 ? 'var(--accent)' : 'var(--line-strong)'}
-            strokeWidth="1.5"
-          />
-          <text x={stage.x + 38} y="124" textAnchor="middle" fontSize="11" fill="var(--ink)" style={mono}>
-            {stage.label}
-          </text>
-        </g>
-      ))}
-      {/* queued jobs under BullMQ, backed by Redis */}
-      {[0, 1, 2].map((n) => (
-        <rect
-          key={n}
-          x={214 + n * 22}
-          y="160"
-          width="18"
-          height="10"
-          rx="2"
-          fill="var(--accent)"
-          opacity={1 - n * 0.3}
-          className="motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:-translate-x-2"
-        />
-      ))}
-      <text x="214" y="188" fontSize="9" fill="var(--ink-subtle)" style={mono}>
-        redis queue
-      </text>
-    </svg>
-  );
-}
-
-function Review() {
-  const lines = [
-    { sign: ' ', w: 180 },
-    { sign: '-', w: 150 },
-    { sign: '+', w: 200 },
-    { sign: '+', w: 130 },
-    { sign: ' ', w: 170 },
-  ];
-  const tone = (sign: string) =>
-    sign === '+' ? 'var(--positive)' : sign === '-' ? 'var(--accent)' : 'var(--line-strong)';
-
-  return (
-    <svg viewBox="0 0 400 240" className="size-full" role="presentation">
-      <rect x="40" y="36" width="320" height="168" rx="10" fill="var(--surface)" stroke="var(--line-strong)" strokeWidth="1.5" />
-      <line x1="40" y1="60" x2="360" y2="60" stroke="var(--line)" strokeWidth="1.5" />
-      <text x="54" y="52" fontSize="9" fill="var(--ink-subtle)" style={mono}>
-        pull request · diff
-      </text>
-      {lines.map((line, i) => (
-        <g key={i} transform={`translate(0 ${74 + i * 20})`}>
-          <text x="54" y="9" fontSize="10" fill={tone(line.sign)} style={mono}>
-            {line.sign}
-          </text>
-          <rect x="70" y="2" width={line.w} height="8" rx="2" fill={tone(line.sign)} opacity={line.sign === ' ' ? 1 : 0.35} />
-        </g>
-      ))}
-      {/* inline review comment */}
-      <g className="motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:-translate-y-1">
-        <rect x="200" y="112" width="140" height="44" rx="8" fill="var(--canvas)" stroke="var(--accent)" strokeWidth="1.5" />
-        <circle cx="216" cy="126" r="5" fill="var(--accent)" />
-        <rect x="228" y="122" width="96" height="7" rx="2" fill="var(--ink-muted)" opacity="0.5" />
-        <rect x="214" y="138" width="110" height="7" rx="2" fill="var(--ink-muted)" opacity="0.3" />
-      </g>
-    </svg>
-  );
-}
-
-const visuals: Record<Project['visual'], ComponentType> = {
-  whiteboard: Whiteboard,
-  pipeline: Pipeline,
-  review: Review,
+type Stroke = {
+  color: string;
+  points: Array<[number, number]>;
 };
 
-export function ProjectVisual({ visual, className }: { visual: Project['visual']; className?: string }) {
-  const Visual = visuals[visual];
+const PALETTE = [
+  { id: 'amber', label: 'Amber ink', hex: '#e8a838' },
+  { id: 'bone', label: 'Chalk ink', hex: '#f4f4f0' },
+  { id: 'mint', label: 'Emerald ink', hex: '#4ade80' },
+] as const;
+
+const SEED_STROKES: Stroke[] = [
+  {
+    color: '#e8a838',
+    points: [
+      [58, 178],
+      [104, 152],
+      [152, 184],
+      [204, 154],
+      [252, 172],
+      [298, 142],
+    ],
+  },
+];
+
+function pathFromPoints(points: Array<[number, number]>) {
+  if (points.length === 0) return '';
+  return points.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+}
+
+function WhiteboardSpecimen() {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [strokes, setStrokes] = useState<Stroke[]>(SEED_STROKES);
+  const [activeColor, setActiveColor] = useState<string>(PALETTE[0].hex);
+  const [drawing, setDrawing] = useState(false);
+
+  function pointFromEvent(event: PointerEvent<SVGSVGElement>): [number, number] | null {
+    const svg = svgRef.current;
+    if (!svg) return null;
+    const rect = svg.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    return [((event.clientX - rect.left) / rect.width) * 520, ((event.clientY - rect.top) / rect.height) * 250];
+  }
+
+  function handlePointerDown(event: PointerEvent<SVGSVGElement>) {
+    const pt = pointFromEvent(event);
+    if (!pt) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setDrawing(true);
+    setStrokes((prev) => [...prev, { color: activeColor, points: [pt] }]);
+  }
+
+  function handlePointerMove(event: PointerEvent<SVGSVGElement>) {
+    if (!drawing) return;
+    const pt = pointFromEvent(event);
+    if (!pt) return;
+    setStrokes((prev) => {
+      if (prev.length === 0) return prev;
+      const next = [...prev];
+      const last = next[next.length - 1];
+      next[next.length - 1] = { ...last, points: [...last.points, pt] };
+      return next;
+    });
+  }
+
+  const userStrokeCount = Math.max(0, strokes.length - SEED_STROKES.length);
+
   return (
-    <div
-      aria-hidden="true"
-      className={cn('bg-dot-grid relative overflow-hidden bg-surface-muted/50', className)}
-    >
-      <div className="absolute inset-0 transition-transform duration-700 ease-out-soft motion-safe:group-hover:scale-[1.025]">
-        <Visual />
+    <div className="flex flex-col border-y border-line bg-surface">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-2.5 font-mono text-[0.72rem] text-ink-subtle">
+        <div className="flex items-center gap-2">
+          <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
+          <span className="text-ink">Interactive canvas</span>
+          <span className="hidden sm:inline">· drag to draw</span>
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-1.5" role="group" aria-label="Stroke color">
+            {PALETTE.map((swatch) => (
+              <button
+                key={swatch.id}
+                type="button"
+                aria-label={swatch.label}
+                aria-pressed={activeColor === swatch.hex}
+                onClick={() => setActiveColor(swatch.hex)}
+                className={cn(
+                  'size-3.5 rounded-full border transition-transform',
+                  activeColor === swatch.hex ? 'scale-125 border-ink' : 'border-line-strong hover:scale-110',
+                )}
+                style={{ backgroundColor: swatch.hex }}
+              />
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => setStrokes(SEED_STROKES)}
+            className="inline-flex items-center gap-1 font-mono text-[0.72rem] text-ink-muted transition-colors hover:text-ink"
+          >
+            <RotateCcw className="size-3" aria-hidden="true" />
+            Reset
+          </button>
+        </div>
       </div>
+
+      <div className="relative aspect-[16/8] w-full touch-none select-none bg-[#0d0d10]">
+        <svg
+          ref={svgRef}
+          viewBox="0 0 520 250"
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={() => setDrawing(false)}
+          onPointerCancel={() => setDrawing(false)}
+          role="img"
+          aria-label="Interactive collaborative whiteboard canvas. Click and drag to sketch strokes."
+          className="h-full w-full cursor-crosshair"
+        >
+          {[62, 125, 188].map((y) => (
+            <line key={y} x1="0" y1={y} x2="520" y2={y} stroke="rgba(244,244,240,0.05)" strokeWidth="1" />
+          ))}
+          {[130, 260, 390].map((x) => (
+            <line key={x} x1={x} y1="0" x2={x} y2="250" stroke="rgba(244,244,240,0.05)" strokeWidth="1" />
+          ))}
+
+          <rect
+            x="48"
+            y="42"
+            width="162"
+            height="68"
+            rx="2"
+            fill="rgba(232,168,56,0.08)"
+            stroke="#e8a838"
+            strokeWidth="1.25"
+          />
+          <text x="64" y="70" fill="#f4f4f0" fontSize="11" fontFamily="var(--font-geist-mono), monospace">
+            ws://room/canvas
+          </text>
+          <text x="64" y="90" fill="#9b9ba4" fontSize="9.5" fontFamily="var(--font-geist-mono), monospace">
+            Prisma · PostgreSQL
+          </text>
+
+          <rect
+            x="304"
+            y="46"
+            width="164"
+            height="60"
+            rx="2"
+            fill="rgba(244,244,240,0.03)"
+            stroke="rgba(244,244,240,0.32)"
+            strokeWidth="1.25"
+          />
+          <text x="320" y="73" fill="#f4f4f0" fontSize="11" fontFamily="var(--font-geist-mono), monospace">
+            &lt;200ms sync
+          </text>
+          <text x="320" y="91" fill="#9b9ba4" fontSize="9.5" fontFamily="var(--font-geist-mono), monospace">
+            JWT room auth
+          </text>
+
+          <path
+            d="M210 76 L300 76"
+            stroke="#e8a838"
+            strokeWidth="1.25"
+            strokeDasharray="4 4"
+            className="animate-signal-flow"
+          />
+
+          {strokes.map((stroke, idx) => (
+            <path
+              key={idx}
+              d={pathFromPoints(stroke.points)}
+              fill="none"
+              stroke={stroke.color}
+              strokeWidth="2.25"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          ))}
+
+          <g transform="translate(302 138)">
+            <path d="M0 0 L0 12 L3.5 9 L6 15 L8.5 14 L5.5 8 L10.5 8 Z" fill="#e8a838" />
+            <text x="14" y="21" fontSize="9.5" fill="#e8a838" fontFamily="var(--font-geist-mono), monospace">
+              peer_b
+            </text>
+          </g>
+        </svg>
+      </div>
+
+      <div className="flex items-center justify-between px-4 py-2 font-mono text-[0.7rem] text-ink-subtle tabular">
+        <span>{userStrokeCount > 0 ? `${userStrokeCount} stroke${userStrokeCount === 1 ? '' : 's'} drawn` : 'Interactive drawing sample'}</span>
+        <span>Turborepo -40% builds</span>
+      </div>
+    </div>
+  );
+}
+
+const PIPELINE_STAGES = [
+  {
+    id: 'iot',
+    label: 'IoT APIs',
+    meta: 'telemetry',
+    detail: 'Fetches vehicle and battery telemetry from connected IoT endpoints across EzyEV fleets.',
+  },
+  {
+    id: 'kafka',
+    label: 'Apache Kafka',
+    meta: 'stream',
+    detail: 'Decouples telemetry ingestion through event-driven streaming topics.',
+  },
+  {
+    id: 'bullmq',
+    label: 'BullMQ + Redis',
+    meta: 'queue',
+    detail: 'Executes heavy computation in Redis-backed background workers off the request path.',
+  },
+  {
+    id: 'reports',
+    label: 'Cron Reports',
+    meta: 'schedule',
+    detail: 'Outputs scheduled business reports for rider kilometres travelled and energy consumption.',
+  },
+] as const;
+
+function PipelineSpecimen() {
+  const [stageId, setStageId] = useState<(typeof PIPELINE_STAGES)[number]['id']>('bullmq');
+  const active = PIPELINE_STAGES.find((s) => s.id === stageId) ?? PIPELINE_STAGES[2];
+
+  return (
+    <div className="flex flex-col border-y border-line bg-surface">
+      <div className="flex items-center justify-between border-b border-line px-4 py-2.5 font-mono text-[0.72rem] text-ink-subtle">
+        <span className="text-ink">Event-driven reporting pipeline</span>
+        <span>Select any stage</span>
+      </div>
+
+      {/* Single flat schematic diagram with animated signal pulse */}
+      <div className="px-4 py-8 sm:px-6">
+        <svg viewBox="0 0 600 54" className="mb-6 hidden h-10 w-full sm:block" aria-hidden="true">
+          <line x1="65" y1="27" x2="535" y2="27" stroke="var(--line-strong)" strokeWidth="1" />
+          <line
+            x1="65"
+            y1="27"
+            x2="535"
+            y2="27"
+            stroke="var(--accent)"
+            strokeWidth="1.5"
+            strokeDasharray="6 18"
+            className="animate-signal-flow"
+          />
+          {[65, 222, 378, 535].map((cx, idx) => {
+            const selected = PIPELINE_STAGES[idx].id === stageId;
+            return (
+              <g key={cx}>
+                <circle
+                  cx={cx}
+                  cy="27"
+                  r={selected ? 7 : 4.5}
+                  fill={selected ? 'var(--accent)' : 'var(--canvas)'}
+                  stroke={selected ? 'var(--accent)' : 'var(--line-strong)'}
+                  strokeWidth="1.5"
+                />
+              </g>
+            );
+          })}
+        </svg>
+
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" role="tablist" aria-label="Pipeline stages">
+          {PIPELINE_STAGES.map((stage) => {
+            const selected = stage.id === stageId;
+            return (
+              <button
+                key={stage.id}
+                role="tab"
+                type="button"
+                aria-selected={selected}
+                onClick={() => setStageId(stage.id)}
+                className={cn(
+                  'border-t-2 pt-3 text-left transition-colors duration-200',
+                  selected ? 'border-accent text-ink' : 'border-line text-ink-muted hover:border-line-strong hover:text-ink',
+                )}
+              >
+                <span className="block text-sm font-medium">{stage.label}</span>
+                <span className="mt-0.5 block font-mono text-[0.7rem] text-ink-subtle">{stage.meta}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <p role="tabpanel" className="mt-6 border-t border-line pt-4 text-sm leading-relaxed text-ink-muted">
+          <span className="mr-2 font-mono text-xs text-accent">{active.label} —</span>
+          {active.detail}
+        </p>
+      </div>
+
+      <div className="flex items-center justify-between border-t border-line px-4 py-2 font-mono text-[0.7rem] text-ink-subtle">
+        <span>Architecture schematic</span>
+        <span>Proprietary · EzyEV Technologies</span>
+      </div>
+    </div>
+  );
+}
+
+const DIFF_LINES = [
+  { num: '14', kind: 'ctx', code: 'export async function handlePullRequestWebhook(payload: PRPayload) {' },
+  {
+    num: '15',
+    kind: 'del',
+    code: '-  const feedback = await gemini.review(await fetchDiff(payload.url));',
+    note: 'Blocking inline LLM calls inside the GitHub webhook risks timeouts on large pull requests.',
+  },
+  {
+    num: '16',
+    kind: 'add',
+    code: '+  await reviewQueue.add("analyze-pr", { repo: payload.repo, pr: payload.number });',
+    note: 'Offloads PR diff analysis to Redis-backed BullMQ workers before posting automated feedback.',
+  },
+  { num: '17', kind: 'ctx', code: '   return Response.json({ status: "queued" }, { status: 202 });' },
+  { num: '18', kind: 'ctx', code: '}' },
+] as const;
+
+function ReviewSpecimen() {
+  const [selectedLine, setSelectedLine] = useState<'15' | '16'>('16');
+  const active = DIFF_LINES.find((l) => l.num === selectedLine);
+
+  return (
+    <div className="flex flex-col border-y border-line bg-surface">
+      <div className="flex items-center justify-between border-b border-line px-4 py-2.5 font-mono text-[0.72rem] text-ink-subtle">
+        <span className="text-ink">Pull request diff inspection</span>
+        <span>Click highlighted lines</span>
+      </div>
+
+      <div className="overflow-x-auto bg-[#0d0d10] px-4 py-5 font-mono text-xs leading-relaxed text-[#f4f4f0]">
+        {DIFF_LINES.map((line) => {
+          const clickable = line.kind === 'del' || line.kind === 'add';
+          const isSelected = line.num === selectedLine;
+          if (!clickable) {
+            return (
+              <div key={line.num} className="flex gap-4 px-2 py-1 text-[#73737d]">
+                <span className="w-5 shrink-0 select-none text-right tabular">{line.num}</span>
+                <span className="whitespace-pre">{line.code}</span>
+              </div>
+            );
+          }
+
+          return (
+            <button
+              key={line.num}
+              type="button"
+              onClick={() => setSelectedLine(line.num as '15' | '16')}
+              aria-pressed={isSelected}
+              className={cn(
+                'flex w-full gap-4 px-2 py-1 text-left transition-colors',
+                line.kind === 'add' ? 'text-[#4ade80]' : 'text-[#f87171]',
+                isSelected ? 'bg-white/10' : 'hover:bg-white/5',
+              )}
+            >
+              <span className="w-5 shrink-0 select-none text-right opacity-65 tabular">{line.num}</span>
+              <span className="whitespace-pre">{line.code}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="border-t border-line px-4 py-3.5 text-sm leading-relaxed text-ink-muted">
+        <span className="mr-2 font-mono text-xs text-accent">Line {selectedLine} ·</span>
+        {'note' in (active ?? {}) ? (active as { note: string }).note : null}
+      </div>
+
+      <div className="flex items-center justify-between border-t border-line px-4 py-2 font-mono text-[0.7rem] text-ink-subtle">
+        <span>Illustrative workflow sample</span>
+        <span>Next.js · BullMQ · Gemini</span>
+      </div>
+    </div>
+  );
+}
+
+export function ProjectVisual({ visual, className }: { visual: Project['visual']; className?: string }) {
+  return (
+    <div className={className}>
+      {visual === 'whiteboard' ? (
+        <WhiteboardSpecimen />
+      ) : visual === 'pipeline' ? (
+        <PipelineSpecimen />
+      ) : (
+        <ReviewSpecimen />
+      )}
     </div>
   );
 }

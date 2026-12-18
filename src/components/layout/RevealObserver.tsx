@@ -4,14 +4,16 @@ import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 
 /**
- * One observer for the whole page instead of a client wrapper per element:
- * sections stay Server Components and opt in with a `data-reveal` attribute.
+ * Single observer for scroll reveals and photographic clip-path curtains.
+ * Keeps Server Components lightweight while ensuring content is visible without JS.
  */
 export function RevealObserver() {
   const pathname = usePathname();
 
   useEffect(() => {
-    const elements = document.querySelectorAll<HTMLElement>('[data-reveal]:not([data-visible])');
+    const elements = document.querySelectorAll<HTMLElement>(
+      '[data-reveal]:not([data-visible]), [data-curtain]:not([data-visible])',
+    );
     if (!('IntersectionObserver' in window)) {
       elements.forEach((el) => el.setAttribute('data-visible', ''));
       return;
@@ -26,7 +28,7 @@ export function RevealObserver() {
           }
         }
       },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+      { rootMargin: '0px 0px -6% 0px', threshold: 0.06 },
     );
 
     elements.forEach((el) => observer.observe(el));

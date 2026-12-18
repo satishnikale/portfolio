@@ -1,119 +1,144 @@
-import { ArrowDown, Download, FileText } from 'lucide-react';
+import { ArrowUpRight, Download } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { site, socials } from '@/content/site';
 import type { ResumeLinks } from '@/lib/resume';
-import { AvailabilityBadge } from '../ui/AvailabilityBadge';
-import { ButtonLink } from '../ui/Button';
 import { Container } from '../ui/Container';
+import { CountUpMetric } from '../ui/CountUpMetric';
+import { KineticButton } from '../ui/KineticButton';
 import { SocialIcon } from '../ui/SocialIcon';
+import { SignalFieldCanvas } from './SignalFieldCanvas';
 
 const delay = (ms: number) => ({ '--delay': `${ms}ms` }) as CSSProperties;
 
-const profile = [
-  { term: 'Currently', detail: `${site.role}, ${site.company}` },
-  { term: 'Based in', detail: site.location },
-  { term: 'Focus', detail: 'Backend systems, APIs and product engineering' },
-  { term: 'Exploring', detail: 'AI agents and automation' },
-];
+const metrics = [
+  {
+    value: 200,
+    suffix: '+',
+    label: 'Client Supabase queries centralized into Node.js APIs',
+  },
+  {
+    value: 60,
+    prefix: '~',
+    suffix: '%',
+    label: 'Execution time cut on rider battery-swap Edge Functions',
+  },
+  {
+    value: 200,
+    prefix: '<',
+    suffix: 'ms',
+    label: 'Real-time WebSocket stroke sync on Excalidraw',
+  },
+  {
+    value: 40,
+    prefix: '~',
+    suffix: '%',
+    label: 'Faster monorepo build times via Turborepo',
+  },
+] as const;
 
 export function Hero({ resume }: { resume?: ResumeLinks }) {
   return (
-    <section id="home" aria-labelledby="home-heading" className="relative isolate overflow-hidden">
-      {/* Quiet texture: a dotted grid that fades out away from the top-right corner. */}
-      <div
-        aria-hidden="true"
-        className="bg-dot-grid pointer-events-none absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_70%_60%_at_85%_0%,black,transparent_70%)]"
-      />
-
-      <Container className="pb-20 pt-14 sm:pb-28 sm:pt-24 lg:pt-28">
-        <div className="animate-rise" style={delay(0)}>
-          <AvailabilityBadge>
-            <span>
-              <span className="text-ink">Open to opportunities</span>
-              <span className="hidden sm:inline"> · available for freelance projects</span>
-            </span>
-          </AvailabilityBadge>
-        </div>
-
-        <p
-          className="animate-rise mt-10 font-mono text-xs uppercase tracking-[0.2em] text-ink-subtle sm:mt-12"
-          style={delay(80)}
-        >
-          {site.title}
-        </p>
-
+    <section id="home" aria-labelledby="home-heading" className="pb-16 pt-12 sm:pb-24 sm:pt-16 lg:pt-20">
+      <Container>
+        {/* Monumental medium-weight Swiss display headline */}
         <h1
           id="home-heading"
-          className="animate-rise mt-5 max-w-4xl text-balance text-[2.75rem] font-semibold leading-[1.02] tracking-[-0.045em] sm:text-6xl lg:text-[5.25rem]"
-          style={delay(140)}
+          className="display-heading text-[clamp(3.35rem,9vw,6.85rem)] leading-[0.93] text-ink"
         >
-          Building software that solves{' '}
-          <span className="whitespace-nowrap font-serif text-[1.08em] font-normal italic tracking-[-0.02em] text-accent">
-            real-world
-          </span>{' '}
-          problems.
+          <span className="block overflow-hidden pb-2">
+            <span className="animate-mask-rise block" style={delay(0)}>
+              {site.name}
+            </span>
+          </span>
         </h1>
 
-        <div className="mt-10 grid gap-12 lg:mt-14 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-7">
-            <p className="animate-rise max-w-xl text-pretty text-lg leading-relaxed text-ink-muted" style={delay(220)}>
-              I’m <span className="text-ink">{site.name}</span>, a full-stack software engineer and {site.role} at{' '}
-              {site.company}. I build production-ready applications, scalable backend systems and reliable software
-              products — from idea to deployment.
+        {/* Clean open horizontal architectural bar — zero cards, pure hairline rhythm */}
+        <div className="mt-8 grid gap-8 border-t border-line pt-8 lg:mt-10 lg:grid-cols-12 lg:gap-12">
+          <div className="animate-rise lg:col-span-5" style={delay(120)}>
+            <p className="text-lg font-medium tracking-tight text-ink sm:text-xl">{site.title}</p>
+            <p className="mt-1.5 text-base text-ink-muted">
+              {site.role} at <span className="text-ink">{site.company}</span> · {site.shortLocation}
             </p>
 
-            <div className="animate-rise mt-9 flex flex-wrap items-center gap-3" style={delay(300)}>
-              <ButtonLink href="#projects">
-                View my work
-                <ArrowDown
-                  className="size-4 transition-transform duration-200 group-hover:translate-y-0.5"
-                  aria-hidden="true"
-                />
-              </ButtonLink>
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-sm">
+              <span className="inline-flex items-center gap-2 font-mono text-xs text-positive">
+                <span className="size-1.5 rounded-full bg-positive" aria-hidden="true" />
+                Open to roles &amp; freelance
+              </span>
+              {socials.map((social) => (
+                <a
+                  key={social.platform}
+                  href={social.href}
+                  {...(social.platform !== 'email' && { target: '_blank', rel: 'noopener noreferrer' })}
+                  className="group inline-flex items-center gap-1.5 text-ink-muted transition-colors hover:text-ink"
+                >
+                  <SocialIcon platform={social.platform} className="size-3.5" />
+                  <span className="nav-link-sweep">{social.label}</span>
+                  {social.platform !== 'email' ? (
+                    <ArrowUpRight
+                      className="size-3 text-ink-subtle transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink"
+                      aria-hidden="true"
+                    />
+                  ) : null}
+                </a>
+              ))}
               {resume ? (
-                <>
-                  <ButtonLink href={resume.view} target="_blank" rel="noopener noreferrer" variant="secondary">
-                    View resume
-                    <FileText className="size-4" aria-hidden="true" />
-                  </ButtonLink>
-                  <ButtonLink href={resume.download} variant="ghost" aria-label="Download resume (PDF)">
-                    Download
-                    <Download className="size-4" aria-hidden="true" />
-                  </ButtonLink>
-                </>
+                <a
+                  href={resume.download}
+                  aria-label="Download resume (PDF)"
+                  className="group inline-flex items-center gap-1.5 text-ink-muted transition-colors hover:text-ink"
+                >
+                  <Download className="size-3.5" aria-hidden="true" />
+                  <span className="nav-link-sweep">PDF</span>
+                </a>
               ) : null}
             </div>
-
-            <ul className="animate-rise mt-9 flex flex-wrap gap-x-6 gap-y-3" style={delay(360)}>
-              {socials.map((social) => (
-                <li key={social.platform}>
-                  <a
-                    href={social.href}
-                    {...(social.platform !== 'email' && { target: '_blank', rel: 'noopener noreferrer' })}
-                    className="group inline-flex items-center gap-2 text-sm text-ink-muted transition-colors hover:text-ink"
-                  >
-                    <SocialIcon platform={social.platform} />
-                    <span className="underline decoration-line-strong underline-offset-4 transition-colors group-hover:decoration-ink">
-                      {social.label}
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
           </div>
 
-          <dl
-            className="animate-rise divide-y divide-line rounded-2xl border border-line bg-surface/70 px-5 text-sm shadow-card backdrop-blur-[2px] lg:col-span-5"
-            style={delay(440)}
-          >
-            {profile.map(({ term, detail }) => (
-              <div key={term} className="grid grid-cols-[6.5rem_1fr] gap-4 py-3.5">
-                <dt className="font-mono text-[0.72rem] uppercase tracking-[0.12em] text-ink-subtle">{term}</dt>
-                <dd className="text-ink">{detail}</dd>
-              </div>
-            ))}
-          </dl>
+          <div className="animate-rise flex flex-col justify-between gap-7 lg:col-span-7" style={delay(190)}>
+            <p className="max-w-[54ch] text-pretty text-lg leading-[1.6] text-ink-muted sm:text-[1.2rem]">
+              I build production web applications, centralized Node.js APIs, Kafka and Redis pipelines, and AWS cloud
+              infrastructure — owning systems end to end from PostgreSQL schema to deployment.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3.5">
+              <KineticButton href="#projects" label="Explore selected work" variant="primary" size="lg" icon="right" />
+              {resume ? (
+                <KineticButton
+                  href={resume.view}
+                  external
+                  label="View resume"
+                  variant="secondary"
+                  size="lg"
+                  icon="up-right"
+                />
+              ) : null}
+            </div>
+          </div>
         </div>
+      </Container>
+
+      {/* Full-bleed interactive 60fps vector telemetry field — zero raster stock photography */}
+      <div className="animate-rise mt-12 sm:mt-16" style={delay(260)}>
+        <SignalFieldCanvas />
+      </div>
+
+      {/* Borderless hairline-separated engineering proof numbers */}
+      <Container>
+        <dl
+          className="grid gap-8 border-b border-line py-9 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-line"
+          data-reveal
+        >
+          {metrics.map((item, idx) => (
+            <div key={item.label} className={idx === 0 ? 'lg:pr-8' : 'lg:px-8 lg:last:pr-0'}>
+              <dt className="sr-only">{item.label}</dt>
+              <dd className="display-heading text-4xl leading-none text-ink tabular sm:text-[2.85rem]">
+                <CountUpMetric value={item.value} prefix={'prefix' in item ? item.prefix : ''} suffix={item.suffix} />
+              </dd>
+              <p className="mt-2.5 text-sm leading-relaxed text-ink-muted">{item.label}</p>
+            </div>
+          ))}
+        </dl>
       </Container>
     </section>
   );

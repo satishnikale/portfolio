@@ -3,48 +3,49 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ---------------------------------------------------------------------------
- * Design tokens
- * Warm "paper and ink" neutrals with a single signal-orange accent used
- * sparingly. Every colour in the UI resolves to one of these variables.
+ * Design tokens — Gallery Monochrome & Machined Amber
+ * Pure architectural contrast: Gallery Obsidian (#09090B) dark default and
+ * Alabaster Paper (#F8F7F4) light mode, whisper-thin 1px hairlines, and a
+ * single machined amber accent (#E8A838 / #B45309) for precision highlights.
  * ------------------------------------------------------------------------- */
 :root {
-  --canvas: #f7f7f4;
-  --surface: #ffffff;
-  --surface-muted: #efeee9;
-  --ink: #141413;
-  --ink-muted: #57564f;
-  --ink-subtle: #6b6a63;
-  --line: #e3e2dc;
-  --line-strong: #cfcec6;
-  --accent: #c2410c;
-  --accent-soft: #fbeadf;
+  --canvas: #f8f7f4;
+  --surface: #f1efe9;
+  --surface-hover: #eae7df;
+  --ink: #111113;
+  --ink-muted: #52525a;
+  --ink-subtle: #6e6e77;
+  --line: rgb(17 17 19 / 0.11);
+  --line-strong: rgb(17 17 19 / 0.28);
+
+  --accent: #b45309;
+  --accent-soft: rgb(180 83 9 / 0.1);
   --positive: #15803d;
-  --grid-dot: rgb(20 20 19 / 0.09);
-  --shadow-card: 0 1px 0 rgb(20 20 19 / 0.03), 0 12px 32px -18px rgb(20 20 19 / 0.18);
+  --danger: #b91c1c;
   color-scheme: light;
 }
 
 .dark {
-  --canvas: #0d0d0c;
-  --surface: #151514;
-  --surface-muted: #1c1c1a;
-  --ink: #ecebe6;
-  --ink-muted: #a6a59e;
-  --ink-subtle: #7d7c75;
-  --line: #262623;
-  --line-strong: #363631;
-  --accent: #fb8a4f;
-  --accent-soft: rgb(251 138 79 / 0.12);
+  --canvas: #09090b;
+  --surface: #101014;
+  --surface-hover: #16161c;
+  --ink: #f4f4f0;
+  --ink-muted: #9b9ba4;
+  --ink-subtle: #73737d;
+  --line: rgb(244 244 240 / 0.1);
+  --line-strong: rgb(244 244 240 / 0.24);
+
+  --accent: #e8a838;
+  --accent-soft: rgb(232 168 56 / 0.14);
   --positive: #4ade80;
-  --grid-dot: rgb(236 235 230 / 0.07);
-  --shadow-card: 0 1px 0 rgb(0 0 0 / 0.4), 0 16px 40px -20px rgb(0 0 0 / 0.8);
+  --danger: #f87171;
   color-scheme: dark;
 }
 
 @theme inline {
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
-  --color-surface-muted: var(--surface-muted);
+  --color-surface-hover: var(--surface-hover);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
   --color-ink-subtle: var(--ink-subtle);
@@ -53,19 +54,20 @@
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
   --color-positive: var(--positive);
+  --color-danger: var(--danger);
 
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, 'SFMono-Regular', Menlo, monospace;
-  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
 
-  --shadow-card: var(--shadow-card);
-  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
+    scrollbar-color: var(--line-strong) var(--canvas);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -76,34 +78,251 @@
 
   body {
     @apply bg-canvas text-ink font-sans antialiased;
-    font-feature-settings: 'ss01', 'cv11';
+    caret-color: var(--accent);
+    overflow-x: clip;
   }
 
   ::selection {
-    background: var(--accent);
+    background: var(--ink);
     color: var(--canvas);
   }
 
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 1.5px solid var(--accent);
     outline-offset: 3px;
-    border-radius: 4px;
+    border-radius: 2px;
   }
 
   [id] {
-    scroll-margin-top: 5rem;
+    scroll-margin-top: 5.5rem;
   }
 }
 
+/* Refined medium-weight Swiss editorial display typography (never heavy chunky 800) */
+.display-heading {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
 /* ---------------------------------------------------------------------------
- * Motion
- * Content is always visible without JavaScript. The `js` class (set inline
- * before paint) opts elements into reveal-on-scroll; reduced motion opts out.
+ * Kinetic Buttons & Microinteractions (strictly inside @layer components so
+ * Tailwind utility classes like `hidden sm:inline-flex` always take priority)
  * ------------------------------------------------------------------------- */
+@layer components {
+  .kinetic-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .kinetic-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  .kinetic-btn-surface {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    overflow: hidden;
+    border-radius: 9999px;
+    font-weight: 500;
+    line-height: 1.15;
+    white-space: nowrap;
+    transition:
+      transform 340ms var(--ease-expo),
+      border-color 220ms ease,
+      color 240ms ease;
+  }
+
+  .kinetic-btn:active .kinetic-btn-surface {
+    transform: scale(0.97) !important;
+    transition-duration: 90ms;
+  }
+
+  .kinetic-btn-curtain {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    transform: translateY(102%);
+    transition: transform 400ms var(--ease-expo);
+    pointer-events: none;
+  }
+
+  .kinetic-label-mask {
+    position: relative;
+    z-index: 1;
+    display: inline-grid;
+    overflow: hidden;
+    line-height: 1.25;
+  }
+
+  .kinetic-label-primary,
+  .kinetic-label-clone {
+    grid-area: 1 / 1;
+    display: inline-block;
+    transition: transform 380ms var(--ease-expo);
+  }
+
+  .kinetic-label-clone {
+    transform: translateY(125%);
+  }
+
+  .arrow-chase-wrap {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1rem;
+    height: 1rem;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .arrow-chase-out,
+  .arrow-chase-in {
+    position: absolute;
+    inset: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 380ms var(--ease-expo);
+  }
+
+  .arrow-chase-in {
+    transform: translate(-115%, 115%);
+  }
+
+  .arrow-chase-right .arrow-chase-in {
+    transform: translateX(-125%);
+  }
+
+  /* Directional hairline sweep under editorial links */
+  .nav-link-sweep {
+    position: relative;
+  }
+
+  .nav-link-sweep::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 320ms var(--ease-expo);
+  }
+
+  .nav-link-sweep[aria-current='true']::after,
+  .nav-link-sweep:hover::after,
+  .nav-link-sweep:focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  /* Focus-dimming editorial list: hovered row stays crisp while siblings softly recede */
+  .focus-list:hover > .focus-row:not(:hover) {
+    opacity: 0.42;
+  }
+
+  .focus-row {
+    transition:
+      opacity 260ms ease,
+      transform 320ms var(--ease-expo),
+      border-color 240ms ease;
+  }
+
+  /* Animated focus hairline on minimalist underline form inputs */
+  .field-line-wrap {
+    position: relative;
+  }
+
+  .field-line-wrap::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1.5px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 340ms var(--ease-expo);
+    pointer-events: none;
+  }
+
+  .field-line-wrap:focus-within::after {
+    transform: scaleX(1);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kinetic-btn:not(:disabled):hover .kinetic-btn-curtain,
+  .kinetic-btn:not(:disabled):focus-visible .kinetic-btn-curtain {
+    transform: translateY(0%);
+  }
+
+  .kinetic-btn:not(:disabled):hover .kinetic-label-primary,
+  .kinetic-btn:not(:disabled):focus-visible .kinetic-label-primary {
+    transform: translateY(-125%);
+  }
+
+  .kinetic-btn:not(:disabled):hover .kinetic-label-clone,
+  .kinetic-btn:not(:disabled):focus-visible .kinetic-label-clone {
+    transform: translateY(0%);
+  }
+
+  .group:hover .arrow-chase-out,
+  .group:focus-visible .arrow-chase-out,
+  .kinetic-btn:not(:disabled):hover .arrow-chase-out,
+  .kinetic-btn:not(:disabled):focus-visible .arrow-chase-out {
+    transform: translate(115%, -115%);
+  }
+
+  .group:hover .arrow-chase-right .arrow-chase-out,
+  .group:focus-visible .arrow-chase-right .arrow-chase-out,
+  .kinetic-btn:not(:disabled):hover .arrow-chase-right .arrow-chase-out,
+  .kinetic-btn:not(:disabled):focus-visible .arrow-chase-right .arrow-chase-out {
+    transform: translateX(125%);
+  }
+
+  .group:hover .arrow-chase-in,
+  .group:focus-visible .arrow-chase-in,
+  .kinetic-btn:not(:disabled):hover .arrow-chase-in,
+  .kinetic-btn:not(:disabled):focus-visible .arrow-chase-in {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes mask-rise {
+  from {
+    opacity: 0;
+    transform: translateY(104%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0%);
+  }
+}
+
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
@@ -111,30 +330,36 @@
   }
 }
 
-@keyframes ping-soft {
-  75%,
-  100% {
-    transform: scale(2.2);
-    opacity: 0;
+@keyframes signal-flow {
+  from {
+    stroke-dashoffset: 48;
+  }
+  to {
+    stroke-dashoffset: 0;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .animate-rise {
-    animation: rise 0.8s var(--ease-out-soft) both;
+  .animate-mask-rise {
+    animation: mask-rise 0.85s var(--ease-expo) both;
     animation-delay: var(--delay, 0ms);
   }
 
-  .animate-ping-soft {
-    animation: ping-soft 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  .animate-rise {
+    animation: rise 0.7s var(--ease-expo) both;
+    animation-delay: var(--delay, 0ms);
+  }
+
+  .animate-signal-flow {
+    animation: signal-flow 2.4s linear infinite;
   }
 
   .js [data-reveal] {
     opacity: 0;
     transform: translateY(18px);
     transition:
-      opacity 0.7s var(--ease-out-soft),
-      transform 0.7s var(--ease-out-soft);
+      opacity 0.65s var(--ease-expo),
+      transform 0.65s var(--ease-expo);
     transition-delay: var(--delay, 0ms);
   }
 
@@ -144,22 +369,27 @@
   }
 }
 
-/* Dotted grid used as a quiet background texture. */
-.bg-dot-grid {
-  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
-  background-size: 22px 22px;
+@media (prefers-reduced-motion: reduce) {
+  .kinetic-btn-curtain,
+  .kinetic-label-primary,
+  .kinetic-label-clone,
+  .arrow-chase-out,
+  .arrow-chase-in,
+  .nav-link-sweep::after,
+  .field-line-wrap::after {
+    transition-duration: 120ms !important;
+  }
+
+  .kinetic-btn:hover .kinetic-label-primary,
+  .kinetic-btn:hover .kinetic-label-clone {
+    transform: none !important;
+  }
+
+  .kinetic-label-clone {
+    display: none;
+  }
 }
 
-/* Stretched link: makes a whole card clickable while keeping secondary links usable. */
-.stretched-link::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: inherit;
-}
-
-/* Applied for a single frame while the theme switches. */
 .theme-switching *,
 .theme-switching *::before,
 .theme-switching *::after {
