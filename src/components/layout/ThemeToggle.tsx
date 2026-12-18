@@ -13,20 +13,18 @@ function subscribe(onChange: () => void) {
 const getIsDark = () => document.documentElement.classList.contains('dark');
 
 export function ThemeToggle() {
-  // The initial theme is applied by an inline script before paint; this only mirrors it.
   const isDark = useSyncExternalStore(subscribe, getIsDark, () => true);
 
   function toggle() {
     const root = document.documentElement;
     const next = !root.classList.contains('dark');
 
-    // Suppress colour transitions for one frame so the switch is instant and consistent.
     root.classList.add('theme-switching');
     root.classList.toggle('dark', next);
     try {
       localStorage.setItem('theme', next ? 'dark' : 'light');
     } catch {
-      // Storage can be unavailable (private mode); the toggle still works for this visit.
+      // Storage can be unavailable; the toggle still updates this session.
     }
     window.dispatchEvent(new Event(THEME_EVENT));
     requestAnimationFrame(() => root.classList.remove('theme-switching'));
@@ -37,11 +35,19 @@ export function ThemeToggle() {
       type="button"
       onClick={toggle}
       aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-      title={isDark ? 'Light theme' : 'Dark theme'}
-      className="inline-flex size-9 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
+      title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+      className="group relative inline-flex size-10 items-center justify-center overflow-hidden rounded-full border border-line text-ink-muted transition-colors duration-200 hover:border-line-strong hover:text-ink active:scale-95"
     >
-      <Sun className="hidden size-[1.05rem] dark:block" strokeWidth={1.75} aria-hidden="true" />
-      <Moon className="size-[1.05rem] dark:hidden" strokeWidth={1.75} aria-hidden="true" />
+      <Sun
+        className="hidden size-[1.05rem] transition-transform duration-500 ease-out group-hover:rotate-45 dark:block"
+        strokeWidth={1.65}
+        aria-hidden="true"
+      />
+      <Moon
+        className="size-[1.05rem] transition-transform duration-500 ease-out group-hover:-rotate-12 dark:hidden"
+        strokeWidth={1.65}
+        aria-hidden="true"
+      />
     </button>
   );
 }

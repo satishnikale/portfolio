@@ -66,10 +66,10 @@ src/
 │   └── globals.css             # design tokens (light/dark), motion, utilities
 ├── components/
 │   ├── layout/                 # SiteHeader*, ThemeToggle*, RevealObserver*, SiteFooter
-│   ├── sections/               # Hero, About, Experience, Projects, Skills, Background, Contact
-│   ├── projects/               # ProjectCard, ProjectVisual (SVG art per project)
+│   ├── sections/               # Hero, SignalFieldCanvas*, Projects*, SystemsWorkbench*, Experience, About, Skills*, Background, Contact
+│   ├── projects/               # ProjectCard, ProjectVisual* (live whiteboard canvas, animated Kafka pipeline & PR diff inspector)
 │   ├── contact/                # ContactForm*, CopyEmailButton*
-│   └── ui/                     # Container, Section, Button, Tag, SocialIcon, AvailabilityBadge
+│   └── ui/                     # Container, Section, KineticButton*, CountUpMetric*, ScrollProgressBar*, SocialIcon
 ├── content/                    # all site copy and data (typed)
 └── lib/                        # cn/formatMonth, resume lookup (server), JSON-LD
 ```
@@ -78,9 +78,9 @@ src/
 
 ## Design system
 
-Tokens are CSS variables in `src/app/globals.css`, exposed to Tailwind as `canvas`, `surface`, `surface-muted`, `ink`, `ink-muted`, `ink-subtle`, `line`, `line-strong`, `accent`, `accent-soft` and `positive`. The site is dark by default; a visitor who picks light keeps it on later visits. Dark mode swaps the variables under `.dark`; components never branch on theme.
+Tokens are CSS variables in `src/app/globals.css`, exposed to Tailwind as `canvas`, `surface`, `surface-hover`, `ink`, `ink-muted`, `ink-subtle`, `line`, `line-strong`, `accent`, `accent-soft`, `positive` and `danger`. The site defaults to Gallery Obsidian dark mode with whisper-thin hairlines and a single Machined Amber accent; visitors who switch to Swiss Alabaster light mode keep that preference on return visits.
 
-Type: Geist (UI), Geist Mono (labels and metadata), Instrument Serif italic (sparing emphasis). Font files are bundled in `src/app/fonts/` (SIL Open Font License) and loaded with `next/font/local`, so builds never need to reach Google Fonts.
+Type: Bricolage Grotesque (medium-weight editorial display headlines), Figtree (UI and body), Geist Mono (engineering metrics, telemetry diagrams and dates). Font files are bundled in `src/app/fonts/` (SIL Open Font License) and loaded with `next/font/local`, so builds never need to reach Google Fonts.
 
 Motion is CSS-only and is disabled under `prefers-reduced-motion`. Content is fully visible without JavaScript.
 

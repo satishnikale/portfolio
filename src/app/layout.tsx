@@ -8,24 +8,22 @@ import { site } from '@/content/site';
 import { getResumeLinks } from '@/lib/resume';
 import './globals.css';
 
-// Fonts are bundled in ./fonts (SIL Open Font License) so builds never depend on reaching Google Fonts.
-const geist = localFont({
-  src: './fonts/Geist-Variable.woff2',
-  weight: '100 900',
-  variable: '--font-geist',
+const bricolage = localFont({
+  src: './fonts/BricolageGrotesque-Variable.woff2',
+  weight: '200 800',
+  variable: '--font-bricolage',
+  display: 'swap',
+});
+const figtree = localFont({
+  src: './fonts/Figtree-Variable.woff2',
+  weight: '300 900',
+  variable: '--font-figtree',
   display: 'swap',
 });
 const geistMono = localFont({
   src: './fonts/GeistMono-Variable.woff2',
   weight: '100 900',
   variable: '--font-geist-mono',
-  display: 'swap',
-});
-const instrumentSerif = localFont({
-  src: './fonts/InstrumentSerif-Italic.woff2',
-  weight: '400',
-  style: 'italic',
-  variable: '--font-instrument-serif',
   display: 'swap',
 });
 
@@ -68,7 +66,6 @@ export const metadata: Metadata = {
       'max-video-preview': -1,
     },
   },
-  // Set these in the deployment env after verifying the domain in Google Search Console / Bing Webmaster Tools.
   verification: {
     ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION && { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }),
     ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION && {
@@ -78,12 +75,11 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0d0d0c',
+  themeColor: '#09090b',
   colorScheme: 'dark light',
 };
 
-// Runs before first paint. The page is dark by default (the class is rendered on <html>);
-// this only switches to light when the visitor previously chose it, and flags JS for reveal animations.
+// Dark gallery obsidian by default; restores light alabaster when the visitor picks it.
 const bootScript = `(function(){var d=document.documentElement;d.classList.add('js');try{if(localStorage.getItem('theme')==='light')d.classList.remove('dark')}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -94,7 +90,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       lang="en"
       suppressHydrationWarning
       data-scroll-behavior="smooth"
-      className={`dark ${geist.variable} ${geistMono.variable} ${instrumentSerif.variable}`}
+      className={`dark ${bricolage.variable} ${figtree.variable} ${geistMono.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
@@ -104,7 +100,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <main id="main" tabIndex={-1} className="focus:outline-none">
           {children}
         </main>
-        <SiteFooter />
+        <SiteFooter resume={resume} />
         <RevealObserver />
       </body>
     </html>

@@ -1,80 +1,105 @@
-import { ArrowUpRight, MapPin } from 'lucide-react';
+import { ArrowUpRight, Download, FileText } from 'lucide-react';
 import { site, socials } from '@/content/site';
+import type { ResumeLinks } from '@/lib/resume';
 import { ContactForm } from '../contact/ContactForm';
 import { CopyEmailButton } from '../contact/CopyEmailButton';
-import { StatusDot } from '../ui/AvailabilityBadge';
-import { Section } from '../ui/Section';
+import { Container } from '../ui/Container';
 import { SocialIcon } from '../ui/SocialIcon';
 
-export function Contact() {
+export function Contact({ resume }: { resume?: ResumeLinks }) {
   return (
-    <Section
-      id="contact"
-      index="07"
-      label="Contact"
-      title={
-        <>
-          Have an interesting idea?{' '}
-          <span className="font-serif font-normal italic tracking-[-0.01em] text-accent">Let’s build something together.</span>
-        </>
-      }
-      intro="I’m always interested in connecting with engineers, founders, recruiters and people building interesting products."
-    >
-      <div className="grid gap-10 lg:grid-cols-12 lg:gap-10">
-        <div className="space-y-6 lg:col-span-4" data-reveal>
-          <div className="rounded-2xl border border-line bg-surface p-5">
-            <p className="flex items-center gap-2.5 text-sm font-medium">
-              <StatusDot />
-              Currently available
+    <section id="contact" aria-labelledby="contact-heading" className="border-t border-line py-24 sm:py-32">
+      <Container>
+        <div className="grid gap-14 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-5" data-reveal>
+            <h2
+              id="contact-heading"
+              className="display-heading text-balance text-4xl leading-[0.98] text-ink sm:text-6xl"
+            >
+              Let’s build something worth shipping.
+            </h2>
+
+            <p className="mt-6 max-w-[44ch] text-pretty text-base leading-relaxed text-ink-muted sm:text-[1.0625rem]">
+              Open to full-time software engineering roles and focused freelance builds. Write directly or draft a note
+              using the form.
             </p>
-            <ul className="mt-3 space-y-1.5 text-sm text-ink-muted">
-              {site.availability.openToRoles ? <li>Full-time software engineering roles</li> : null}
-              {site.availability.openToFreelance ? <li>Freelance projects and contract work</li> : null}
-            </ul>
+
+            <dl className="mt-10 divide-y divide-line border-y border-line text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-3 py-4">
+                <dt className="font-mono text-xs text-ink-subtle">Email</dt>
+                <dd className="flex items-center gap-2.5">
+                  <a
+                    href={`mailto:${site.email}`}
+                    className="font-mono text-sm font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
+                  >
+                    {site.email}
+                  </a>
+                  <CopyEmailButton email={site.email} />
+                </dd>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 py-4">
+                <dt className="font-mono text-xs text-ink-subtle">Availability</dt>
+                <dd className="flex items-center gap-2 font-medium text-positive">
+                  <span className="size-2 rounded-full bg-positive" aria-hidden="true" />
+                  Full-time roles &amp; freelance
+                </dd>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 py-4">
+                <dt className="font-mono text-xs text-ink-subtle">Location</dt>
+                <dd className="font-medium text-ink">{site.location}</dd>
+              </div>
+            </dl>
+
+            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+              {socials
+                .filter((social) => social.platform !== 'email')
+                .map((social) => (
+                  <a
+                    key={social.platform}
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex items-center gap-1.5 font-medium text-ink-muted transition-colors hover:text-ink"
+                  >
+                    <SocialIcon platform={social.platform} className="size-3.5" />
+                    <span className="nav-link-sweep">{social.label}</span>
+                    <ArrowUpRight
+                      className="size-3.5 text-ink-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink"
+                      aria-hidden="true"
+                    />
+                  </a>
+                ))}
+              {resume ? (
+                <>
+                  <a
+                    href={resume.view}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex items-center gap-1.5 font-medium text-ink-muted transition-colors hover:text-ink"
+                  >
+                    <FileText className="size-3.5" aria-hidden="true" />
+                    <span className="nav-link-sweep">Resume</span>
+                  </a>
+                  <a
+                    href={resume.download}
+                    className="group inline-flex items-center gap-1.5 font-medium text-ink-muted transition-colors hover:text-ink"
+                    aria-label="Download resume (PDF)"
+                  >
+                    <Download className="size-3.5" aria-hidden="true" />
+                    <span className="nav-link-sweep">PDF</span>
+                  </a>
+                </>
+              ) : null}
+            </div>
           </div>
 
-          <ul className="divide-y divide-line border-y border-line">
-            {socials.map((social) => (
-              <li key={social.platform} className="group relative flex items-center gap-4 py-4">
-                <span className="grid size-9 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink-muted transition-colors group-hover:text-ink">
-                  <SocialIcon platform={social.platform} />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-ink-subtle">{social.label}</p>
-                  <a
-                    href={social.href}
-                    {...(social.platform !== 'email' && { target: '_blank', rel: 'noopener noreferrer' })}
-                    className="stretched-link block truncate text-[0.9375rem] text-ink focus-visible:outline-none"
-                  >
-                    {social.handle}
-                  </a>
-                </div>
-                {social.platform === 'email' ? (
-                  <CopyEmailButton email={site.email} />
-                ) : (
-                  <ArrowUpRight
-                    className="size-4 text-ink-subtle transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink"
-                    aria-hidden="true"
-                  />
-                )}
-              </li>
-            ))}
-            <li className="flex items-center gap-4 py-4">
-              <span className="grid size-9 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink-muted">
-                <MapPin className="size-4" strokeWidth={1.75} aria-hidden="true" />
-              </span>
-              <div>
-                <p className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-ink-subtle">Location</p>
-                <p className="text-[0.9375rem]">{site.shortLocation}</p>
-              </div>
-            </li>
-          </ul>
+          <div className="lg:col-span-7 lg:pt-2" data-reveal>
+            <ContactForm email={site.email} />
+          </div>
         </div>
-
-        <div className="rounded-2xl border border-line bg-surface p-6 shadow-card sm:p-8 lg:col-span-8" data-reveal>
-          <ContactForm email={site.email} />
-        </div>
-      </div>
-    </Section>
+      </Container>
+    </section>
   );
 }

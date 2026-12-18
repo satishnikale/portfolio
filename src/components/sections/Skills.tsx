@@ -1,33 +1,75 @@
+'use client';
+
+import { useState } from 'react';
 import { skills } from '@/content/skills';
+import { cn } from '@/lib/utils';
 import { Section } from '../ui/Section';
 
+const filters = [
+  { id: 'all', label: 'All stack', categories: null },
+  { id: 'frontend', label: 'Languages & UI', categories: ['Languages', 'Frontend'] },
+  { id: 'backend', label: 'Backend & Data', categories: ['Backend', 'Databases', 'ORM & Validation'] },
+  { id: 'ops', label: 'Cloud, Auth & Payments', categories: ['Cloud & DevOps', 'Auth & Payments'] },
+] as const;
+
+type FilterId = (typeof filters)[number]['id'];
+
 export function Skills() {
+  const [filter, setFilter] = useState<FilterId>('all');
+  const totalTools = skills.reduce((sum, group) => sum + group.items.length, 0);
+
+  const activeFilter = filters.find((f) => f.id === filter) ?? filters[0];
+  const visibleGroups = activeFilter.categories
+    ? skills.filter((group) => (activeFilter.categories as readonly string[]).includes(group.category))
+    : skills;
+
   return (
     <Section
       id="skills"
-      index="04"
-      label="Skills"
-      title="The toolkit I reach for."
-      intro="Technologies I’ve used to ship real features, grouped by where they sit in the stack."
+      title="Technical stack."
+      intro="Languages, frameworks, databases, and cloud infrastructure used to build and operate production systems."
+      meta={`${skills.length} domains · ${totalTools} technologies`}
     >
-      <dl className="border-t border-line">
-        {skills.map((group) => (
-          <div
-            key={group.category}
-            className="grid gap-3 border-b border-line py-6 transition-colors duration-300 hover:bg-surface/60 sm:py-7 lg:grid-cols-12 lg:gap-10"
-            data-reveal
-          >
-            <dt className="font-mono text-xs uppercase tracking-[0.14em] text-ink-subtle lg:col-span-3 lg:pt-1.5">
-              {group.category}
-            </dt>
+      <div className="mb-8 flex flex-wrap gap-2" role="tablist" aria-label="Filter technical stack by domain" data-reveal>
+        {filters.map((item) => {
+          const selected = item.id === filter;
+          return (
+            <button
+              key={item.id}
+              role="tab"
+              type="button"
+              aria-selected={selected}
+              onClick={() => setFilter(item.id)}
+              className={cn(
+                'rounded-full border px-4 py-2 text-sm font-medium transition-all duration-200 active:scale-[0.97]',
+                selected
+                  ? 'border-ink bg-ink text-canvas'
+                  : 'border-line bg-transparent text-ink-muted hover:border-line-strong hover:text-ink',
+              )}
+            >
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Focus-dimming Swiss typographic stack rows — zero boxed pills */}
+      <dl className="focus-list divide-y divide-line border-y border-line" data-reveal>
+        {visibleGroups.map((group) => (
+          <div key={group.category} className="focus-row grid gap-3 py-6 lg:grid-cols-12 lg:items-baseline lg:gap-8">
+            <dt className="font-mono text-xs text-ink-subtle lg:col-span-3">{group.category}</dt>
             <dd className="lg:col-span-9">
-              <ul className="flex flex-wrap gap-x-2 gap-y-2.5" aria-label={group.category}>
-                {group.items.map((item) => (
-                  <li
-                    key={item}
-                    className="rounded-full border border-line bg-surface px-3.5 py-1.5 text-[0.9375rem] tracking-tight transition-colors hover:border-line-strong"
-                  >
-                    {item}
+              <ul className="flex flex-wrap items-baseline gap-x-3 gap-y-2" aria-label={group.category}>
+                {group.items.map((item, idx) => (
+                  <li key={item} className="inline-flex items-baseline gap-3">
+                    <span className="text-base font-medium tracking-tight text-ink transition-colors hover:text-accent sm:text-[1.0625rem]">
+                      {item}
+                    </span>
+                    {idx < group.items.length - 1 ? (
+                      <span aria-hidden="true" className="text-line-strong">
+                        /
+                      </span>
+                    ) : null}
                   </li>
                 ))}
               </ul>

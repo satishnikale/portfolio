@@ -1,9 +1,9 @@
 'use client';
 
-import { Check, LoaderCircle, Send, TriangleAlert } from 'lucide-react';
+import { Check, LoaderCircle, TriangleAlert } from 'lucide-react';
 import { type FormEvent, type ReactNode, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { buttonClasses } from '../ui/Button';
+import { KineticButton } from '../ui/KineticButton';
 
 type Status =
   | { state: 'idle' }
@@ -17,7 +17,6 @@ type Errors = Partial<Record<Field, string>>;
 
 const endpoint = process.env.NEXT_PUBLIC_CONTACT_FORM_ENDPOINT;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-// Accepts local and international formats: +91 98765 43210, (020) 1234-5678, 9876543210.
 const PHONE_PATTERN = /^\+?[\d\s().-]+$/;
 
 function isValidPhone(value: string) {
@@ -27,17 +26,18 @@ function isValidPhone(value: string) {
 
 function validate(values: Record<Field, string>): Errors {
   const errors: Errors = {};
-  if (!values.name) errors.name = 'Please tell me your name.';
-  if (!values.email) errors.email = 'Please add an email so I can reply.';
-  else if (!EMAIL_PATTERN.test(values.email)) errors.email = 'That email address doesn’t look right.';
+  if (!values.name) errors.name = 'Please add your name.';
+  if (!values.email) errors.email = 'Please add an email address so I can reply.';
+  else if (!EMAIL_PATTERN.test(values.email)) errors.email = 'That email address does not look valid.';
   if (!values.phone) errors.phone = 'Please add a mobile number.';
-  else if (!isValidPhone(values.phone)) errors.phone = 'That number doesn’t look right. Include the country code if outside India.';
-  if (!values.subject) errors.subject = 'A short subject helps me prioritise.';
+  else if (!isValidPhone(values.phone))
+    errors.phone = 'That phone number does not look valid. Include a country code if outside India.';
+  if (!values.subject) errors.subject = 'Please add a short subject.';
   return errors;
 }
 
 const inputClasses =
-  'block w-full rounded-xl border border-line-strong bg-canvas px-4 py-3 text-[0.9375rem] text-ink placeholder:text-ink-subtle/80 transition-[border-color,box-shadow] duration-200 focus:border-ink/50 focus:outline-none focus:ring-4 focus:ring-ink/5 aria-[invalid=true]:border-accent';
+  'block w-full border-0 border-b border-line-strong bg-transparent px-0 py-3 text-base text-ink placeholder:text-ink-subtle/80 transition-colors duration-200 focus:outline-none aria-[invalid=true]:border-danger';
 
 function FieldShell({
   id,
@@ -56,13 +56,13 @@ function FieldShell({
 }) {
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-2 block text-sm font-medium">
+      <label htmlFor={id} className="block font-mono text-xs text-ink-subtle">
         {label}
-        {optional ? <span className="ml-1.5 font-normal text-ink-subtle">(optional)</span> : null}
+        {optional ? <span className="ml-1.5 opacity-75">(optional)</span> : null}
       </label>
-      {children}
+      <div className="field-line-wrap">{children}</div>
       {error ? (
-        <p id={`${id}-error`} className="mt-1.5 text-sm text-accent">
+        <p id={`${id}-error`} className="mt-1.5 text-sm text-danger">
           {error}
         </p>
       ) : null}
@@ -94,7 +94,6 @@ export function ContactForm({ email }: { email: string }) {
       return;
     }
 
-    // No backend configured: hand the drafted message to the visitor's mail client.
     if (!endpoint) {
       const signature = `— ${values.name}\n${values.email}\n${values.phone}`;
       const body = values.message ? `${values.message}\n\n${signature}` : signature;
@@ -116,7 +115,7 @@ export function ContactForm({ email }: { email: string }) {
     } catch {
       setStatus({
         state: 'error',
-        message: `Something went wrong while sending. Please email me directly at ${email}.`,
+        message: `Sending failed. Email me directly at ${email} instead.`,
       });
     }
   }
@@ -132,7 +131,7 @@ export function ContactForm({ email }: { email: string }) {
   const submitting = status.state === 'submitting';
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="grid gap-5 sm:grid-cols-2">
+    <form onSubmit={handleSubmit} noValidate className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
       <FieldShell id="name" label="Name" error={errors.name}>
         <input {...fieldProps('name')} type="text" autoComplete="name" placeholder="Your name" className={inputClasses} />
       </FieldShell>
@@ -160,52 +159,46 @@ export function ContactForm({ email }: { email: string }) {
         <input
           {...fieldProps('subject')}
           type="text"
-          placeholder="Role, freelance project, collaboration…"
+          placeholder="Role, freelance project, or collaboration"
           className={inputClasses}
         />
       </FieldShell>
       <FieldShell id="message" label="Message" optional error={errors.message} className="sm:col-span-2">
         <textarea
           {...fieldProps('message')}
-          rows={5}
-          placeholder="A few lines about what you’re building and how I can help."
+          rows={4}
+          placeholder="Share a short overview of the role, project scope, or timeline."
           className={cn(inputClasses, 'resize-y')}
         />
       </FieldShell>
 
-      <div className="flex flex-col gap-4 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 pt-2 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
         <p role="status" aria-live="polite" className="text-sm text-ink-muted sm:order-1">
           {status.state === 'sent' ? (
-            <span className="inline-flex items-center gap-1.5 text-positive">
-              <Check className="size-4" aria-hidden="true" /> Thanks — your message is on its way. I’ll reply soon.
+            <span className="inline-flex items-center gap-1.5 font-medium text-positive">
+              <Check className="size-4" aria-hidden="true" /> Sent. I’ll reply soon.
             </span>
           ) : status.state === 'mailto' ? (
-            <>Your email app should open with the message drafted. If it didn’t, write to {email}.</>
+            <>Draft opened in your email app. If it did not open, write directly to {email}.</>
           ) : status.state === 'error' ? (
-            <span className="inline-flex items-start gap-1.5 text-accent">
+            <span className="inline-flex items-start gap-1.5 text-danger">
               <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" /> {status.message}
             </span>
           ) : endpoint ? null : (
-            <>Opens your email app with the message ready to send.</>
+            <>Opens your email app with a pre-filled draft to {email}.</>
           )}
         </p>
-        <button
+
+        <KineticButton
           type="submit"
           disabled={submitting}
-          className={cn(buttonClasses({ variant: 'primary' }), 'sm:order-2 sm:shrink-0')}
-        >
-          {submitting ? (
-            <>
-              Sending
-              <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
-            </>
-          ) : (
-            <>
-              Send message
-              <Send className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
-            </>
-          )}
-        </button>
+          label={submitting ? 'Sending' : endpoint ? 'Send message' : 'Open email draft'}
+          variant="primary"
+          size="lg"
+          icon={submitting ? 'none' : 'right'}
+          leadingIcon={submitting ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : undefined}
+          className="sm:order-2 sm:shrink-0"
+        />
       </div>
     </form>
   );
