@@ -86,6 +86,9 @@ export function ContactForm({ email }: { email: string }) {
       message: String(data.get('message') ?? '').trim(),
     };
 
+    // Honeypot: bots fill the hidden field; humans never see it.
+    if (data.get('_gotcha')) return;
+
     const nextErrors = validate(values);
     setErrors(nextErrors);
     const firstInvalid = (Object.keys(nextErrors) as Field[])[0];
@@ -107,7 +110,8 @@ export function ContactForm({ email }: { email: string }) {
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify(values),
+        // _subject and _replyto are Formspree fields: inbox subject line and the address "Reply" goes to.
+        body: JSON.stringify({ ...values, _subject: `Portfolio: ${values.subject}`, _replyto: values.email }),
       });
       if (!response.ok) throw new Error(`Request failed with status ${response.status}`);
       form.reset();
@@ -131,7 +135,15 @@ export function ContactForm({ email }: { email: string }) {
   const submitting = status.state === 'submitting';
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
+    <form
+      onSubmit={handleSubmit}
+      action={endpoint}
+      method="POST"
+      noValidate
+      aria-labelledby="contact-heading"
+      className="grid gap-x-8 gap-y-7 sm:grid-cols-2"
+    >
+      <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
       <FieldShell id="name" label="Name" error={errors.name}>
         <input {...fieldProps('name')} type="text" autoComplete="name" placeholder="Your name" className={inputClasses} />
       </FieldShell>

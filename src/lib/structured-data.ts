@@ -21,6 +21,13 @@ function person() {
     url: site.url,
     image: `${site.url}/opengraph-image`,
     email: `mailto:${site.email}`,
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'professional inquiries',
+      email: site.email,
+      url: `${site.url}/#contact`,
+      availableLanguage: 'English',
+    },
     description: site.description,
     jobTitle: [site.title, site.role],
     worksFor: { '@type': 'Organization', name: current?.name ?? site.company },
